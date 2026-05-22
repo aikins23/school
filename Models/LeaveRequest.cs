@@ -13,7 +13,9 @@ namespace kingdom_Preparatory_School_Management_System.Models
         public string Department { get; set; }
         public string Position { get; set; }
         public string LeaveOption { get; set; } // "With Pay", "Without Pay"
-        public string Reason { get; set; } // "Sick", "Vacation", etc.
+        public string LeaveType { get; set; }   // "Sick", "Vacation", etc.
+        public string Reason { get; set; }      // Detailed reason
+        public bool IsPaid { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public string Status { get; set; } // "PENDING", "APPROVED", "REJECTED"

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
@@ -10,7 +11,7 @@ using kingdom_Preparatory_School_Management_System.Models;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class frmClassAdmin : Form
+    public class frmClassAdmin : Form
     {
         private readonly ClassService _classService;
         private Guna.UI2.WinForms.Guna2DataGridView classGrid;
@@ -21,6 +22,14 @@ namespace kingdom_Preparatory_School_Management_System
 
         private static readonly Color Navy = UiTheme.Navy;
         private static readonly Color Surface = UiTheme.Surface;
+
+        private void InitializeComponent() {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1084, 661);
+            this.Name = "frmClassAdmin";
+            this.Load += new System.EventHandler(this.frmClassAdmin_Load);
+            this.ResumeLayout(false);
+        }
 
         public frmClassAdmin()
         {
@@ -112,11 +121,11 @@ namespace kingdom_Preparatory_School_Management_System
                 PromotionLevel = level
             };
 
-            var (success, message) = await _classService.SaveClassAsync(config);
-            if (success) {
+            var result = await _classService.SaveClassAsync(config);
+            if (result.Success) {
                 await LoadClasses();
-                UIHelper.ShowSuccess(message, "Class Admin");
-            } else UIHelper.ShowError(message, "Class Admin");
+                UIHelper.ShowSuccess(result.Message, "Class Admin");
+            } else UIHelper.ShowError(result.Message, "Class Admin");
         }
 
         private async void DeleteClass()
@@ -124,19 +133,11 @@ namespace kingdom_Preparatory_School_Management_System
             if (string.IsNullOrEmpty(txtClassName.Text)) return;
             if (UIHelper.ShowConfirmation("Delete this class? Configuration will be removed.", "Confirm Delete") != DialogResult.Yes) return;
 
-            var (success, message) = await _classService.DeleteClassAsync(txtClassName.Text.Trim());
-            if (success) {
+            var result = await _classService.DeleteClassAsync(txtClassName.Text.Trim());
+            if (result.Success) {
                 await LoadClasses();
-                UIHelper.ShowSuccess(message, "Class Admin");
-            } else UIHelper.ShowError(message, "Class Admin");
-        }
-
-        private void InitializeComponent() {
-            this.SuspendLayout();
-            this.ClientSize = new System.Drawing.Size(1084, 661);
-            this.Name = "frmClassAdmin";
-            this.Load += new System.EventHandler(this.frmClassAdmin_Load);
-            this.ResumeLayout(false);
+                UIHelper.ShowSuccess(result.Message, "Class Admin");
+            } else UIHelper.ShowError(result.Message, "Class Admin");
         }
     }
 }

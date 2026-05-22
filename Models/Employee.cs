@@ -19,6 +19,7 @@ namespace kingdom_Preparatory_School_Management_System.Models
         public DateTime EmploymentDate { get; set; }
         public string EmploymentMode { get; set; }
         public string EmploymentStatus { get; set; }
+        public string Status { get; set; } // Aliased for EmploymentStatus
         public string EmergencyContactPerson { get; set; }
         public string EmergencyContact { get; set; }
         public string PerformanceReview { get; set; }

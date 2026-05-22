@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    internal static class UiTheme
+    public static class UiTheme
     {
         private static readonly Font BaseFont = new Font("Segoe UI", 9.5F, FontStyle.Regular);
         private static readonly Font ButtonFont = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);

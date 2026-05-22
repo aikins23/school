@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -160,6 +160,7 @@
     <Compile Include="Common\FormManager.cs" />
     <Compile Include="Common\ImageHelper.cs" />
     <Compile Include="Common\NavigationSidebar.cs" />
+    <Compile Include="Common\ServiceResult.cs" />
     <Compile Include="Common\UIHelper.cs" />
     <Compile Include="Common\ValidationHelper.cs" />
     <Compile Include="DataSet1.Designer.cs">
@@ -182,61 +183,51 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>DataSet4.xsd</DependentUpon>
     </Compile>
+    <Compile Include="Data\AttendanceRepository.cs" />
+    <Compile Include="Data\ClassRepository.cs" />
+    <Compile Include="Data\DashboardRepository.cs" />
+    <Compile Include="Data\EmployeeRepository.cs" />
     <Compile Include="Data\ExamRepository.cs" />
+    <Compile Include="Data\FeeRepository.cs" />
+    <Compile Include="Data\IAttendanceRepository.cs" />
+    <Compile Include="Data\IClassRepository.cs" />
+    <Compile Include="Data\IDashboardRepository.cs" />
+    <Compile Include="Data\IEmployeeRepository.cs" />
     <Compile Include="Data\IExamRepository.cs" />
     <Compile Include="Data\IFeeRepository.cs" />
-    <Compile Include="Data\FeeRepository.cs" />
-    <Compile Include="Data\IDashboardRepository.cs" />
-    <Compile Include="Data\AttendanceRepository.cs" />
-    <Compile Include="Data\IAttendanceRepository.cs" />
-    <Compile Include="Data\DashboardRepository.cs" />
-    <Compile Include="Data\IEmployeeRepository.cs" />
-    <Compile Include="Data\EmployeeRepository.cs" />
+    <Compile Include="Data\ILeaveRepository.cs" />
     <Compile Include="Data\IStudentRepository.cs" />
+    <Compile Include="Data\LeaveRepository.cs" />
     <Compile Include="Data\StudentRepository.cs" />
     <Compile Include="EmpleaveView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="EmpleaveView.Designer.cs">
-      <DependentUpon>EmpleaveView.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="Examples\frmAddStdModern.cs" />
     <Compile Include="EXAMS.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="EXAMS.Designer.cs">
-      <DependentUpon>EXAMS.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="EXAMSVIEW.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="EXAMSVIEW.Designer.cs">
-      <DependentUpon>EXAMSVIEW.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="examsviewdetails.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="examsviewdetails.Designer.cs">
-      <DependentUpon>examsviewdetails.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmAbout.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmAbout.Designer.cs">
-      <DependentUpon>frmAbout.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmAddStd.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmAddStd.Designer.cs">
-      <DependentUpon>frmAddStd.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmAttendance.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -246,87 +237,61 @@
     <Compile Include="frmDashboard.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmDashboard.Designer.cs">
-      <DependentUpon>frmDashboard.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmDashboardCharts.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmEmpDetails.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmEmpDetails.Designer.cs">
-      <DependentUpon>frmEmpDetails.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmEmpLeave.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmEmpLeave.Designer.cs">
-      <DependentUpon>frmEmpLeave.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmEmployee.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmEmployee.Designer.cs">
-      <DependentUpon>frmEmployee.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmEmpView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmEmpView.Designer.cs">
-      <DependentUpon>frmEmpView.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmFess.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmFess.Designer.cs">
-      <DependentUpon>frmFess.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmFessPayment.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmFessPayment.Designer.cs">
-      <DependentUpon>frmFessPayment.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmOutstandingFees.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmLeaveApproval.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmLeaveApproval.Designer.cs">
-      <DependentUpon>frmLeaveApproval.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmLeaveDetails.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmLeaveDetails.Designer.cs">
-      <DependentUpon>frmLeaveDetails.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmlogin.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmlogin.Designer.cs">
-      <DependentUpon>frmlogin.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmRegistration.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmRegistration.Designer.cs">
-      <DependentUpon>frmRegistration.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmStdDetails.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmStdDetails.Designer.cs">
-      <DependentUpon>frmStdDetails.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmStdView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmStdView.Designer.cs">
-      <DependentUpon>frmStdView.cs</DependentUpon>
-    </Compile>
+    
     <Compile Include="frmStudentPromotion.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -334,11 +299,10 @@
     <Compile Include="load.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="load.Designer.cs">
-      <DependentUpon>load.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Models\Employee.cs" />
+    
     <Compile Include="Models\AttendanceRecord.cs" />
+    <Compile Include="Models\ClassConfig.cs" />
+    <Compile Include="Models\Employee.cs" />
     <Compile Include="Models\ExamResult.cs" />
     <Compile Include="Models\LeaveRequest.cs" />
     <Compile Include="Models\Student.cs" />
@@ -346,9 +310,13 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AttendanceService.cs" />
     <Compile Include="Services\AuthService.cs" />
+    <Compile Include="Services\ClassService.cs" />
     <Compile Include="Services\DashboardService.cs" />
+    <Compile Include="Services\DatabaseBackupService.cs" />
     <Compile Include="Services\EmployeeService.cs" />
     <Compile Include="Services\ExamService.cs" />
+    <Compile Include="Services\LeaveService.cs" />
+    <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Services\ReportCardPdfService.cs" />
     <Compile Include="Services\StudentService.cs" />
     <Compile Include="UiTheme.cs" />
@@ -723,3 +691,19 @@
     <Error Condition="!Exists('packages\Microsoft.Extensions.Logging.Abstractions.6.0.0\build\Microsoft.Extensions.Logging.Abstractions.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Extensions.Logging.Abstractions.6.0.0\build\Microsoft.Extensions.Logging.Abstractions.targets'))" />
   </Target>
 </Project>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -11,7 +11,7 @@ using kingdom_Preparatory_School_Management_System.Services;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class frmOutstandingFees : Form
+    public class frmOutstandingFees : Form
     {
         private readonly IFeeRepository _feeRepository;
         private readonly StudentService _studentService;
@@ -25,10 +25,19 @@ namespace kingdom_Preparatory_School_Management_System
         private static readonly Color SurfaceColor = UiTheme.Surface;
         private static readonly Color Navy = UiTheme.Navy;
 
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1164, 681);
+            this.Name = "frmOutstandingFees";
+            this.Load += new System.EventHandler(this.frmOutstandingFees_Load);
+            this.ResumeLayout(false);
+        }
+
         public frmOutstandingFees()
         {
             InitializeComponent();
-            
+
             // Initialize modern architecture
             _feeRepository = new FeeRepository(AppConfig.ConnectionString);
             var studentRepo = new StudentRepository(AppConfig.ConnectionString);
@@ -54,7 +63,7 @@ namespace kingdom_Preparatory_School_Management_System
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = PageBackColor;
 
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(230, 20, 20, 20) };
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(230, 20, 20, 20) };       
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -63,15 +72,15 @@ namespace kingdom_Preparatory_School_Management_System
             var pnlHeader = new Panel { Dock = DockStyle.Fill };
             pnlHeader.Controls.Add(new Label { Text = "Outstanding Fees", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Navy, AutoSize = true, Location = new Point(0, 5) });
             pnlHeader.Controls.Add(new Label { Text = "Monitor unpaid balances and generate defaulters lists", Font = new Font("Segoe UI", 10), ForeColor = UiTheme.Muted, AutoSize = true, Location = new Point(2, 40) });
-            
-            var btnExport = new Guna.UI2.WinForms.Guna2Button { 
-                Text = "Export Defaulters", 
-                FillColor = Color.FromArgb(220, 53, 69), 
-                Width = 160, 
-                Height = 36, 
+
+            var btnExport = new Guna.UI2.WinForms.Guna2Button {
+                Text = "Export Defaulters",
+                FillColor = Color.FromArgb(220, 53, 69),
+                Width = 160,
+                Height = 36,
                 Location = new Point(750, 15),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Cursor = Cursors.Hand 
+                Cursor = Cursors.Hand
             };
             btnExport.Click += (s, e) => ExportDefaulters();
             pnlHeader.Controls.Add(btnExport);
@@ -80,7 +89,7 @@ namespace kingdom_Preparatory_School_Management_System
 
             // Filter Bar
             var pnlFilters = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 10, 0, 0) };
-            
+
             classFilter = new Guna.UI2.WinForms.Guna2ComboBox { Width = 150, Height = 36 };
             classFilter.Items.Add("All Classes");
             classFilter.SelectedIndex = 0;
@@ -113,7 +122,7 @@ namespace kingdom_Preparatory_School_Management_System
             feesGrid.ThemeStyle.HeaderStyle.BackColor = Navy;
             feesGrid.ThemeStyle.HeaderStyle.ForeColor = Color.White;
             feesGrid.ThemeStyle.RowsStyle.Height = 35;
-            
+
             root.Controls.Add(feesGrid, 0, 2);
 
             Controls.Add(root);
@@ -189,7 +198,7 @@ namespace kingdom_Preparatory_School_Management_System
             {
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
                 string path = Path.Combine(desktop, $"Defaulters_List_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
-                
+
                 using (StreamWriter sw = new StreamWriter(path))
                 {
                     sw.WriteLine("ID,Student Name,Class,Balance Owed,Last Payment");
@@ -198,19 +207,10 @@ namespace kingdom_Preparatory_School_Management_System
                         sw.WriteLine($"{row["ID"]},{row["Student Name"]},{row["Class"]},{row["Balance Owed"]},{row["Last Payment"]}");
                     }
                 }
-                
+
                 UIHelper.ShowSuccess($"Defaulters list exported to Desktop:\n{Path.GetFileName(path)}", "Export Success");
             }
             catch (Exception ex) { UIHelper.ShowError("Export failed: " + ex.Message, "Outstanding Fees"); }
-        }
-
-        private void InitializeComponent()
-        {
-            this.SuspendLayout();
-            this.ClientSize = new System.Drawing.Size(1164, 681);
-            this.Name = "frmOutstandingFees";
-            this.Load += new System.EventHandler(this.frmOutstandingFees_Load);
-            this.ResumeLayout(false);
         }
     }
 }

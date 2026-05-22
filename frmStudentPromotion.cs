@@ -191,14 +191,14 @@ namespace kingdom_Preparatory_School_Management_System
             try
             {
                 lblCount.Text = "Promoting...";
-                var (success, message) = await _studentService.PromoteStudentsAsync(selectedIds, comboTargetClass.Text);
+                var result = await _studentService.PromoteStudentsAsync(selectedIds, comboTargetClass.Text);
 
-                if (success)
+                if (result.Success)
                 {
-                    UIHelper.ShowSuccess(message, "Promotion");
+                    UIHelper.ShowSuccess(result.Message, "Promotion");
                     await LoadStudentList();
                 }
-                else UIHelper.ShowError(message, "Promotion");
+                else UIHelper.ShowError(result.Message, "Promotion");
             }
             catch (Exception ex) { UIHelper.ShowError("Promotion failed: " + ex.Message, "Promotion"); }
         }

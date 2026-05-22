@@ -20,71 +20,71 @@ namespace kingdom_Preparatory_School_Management_System.Services
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
-        public async Task<(bool Success, string Message)> AddEmployeeAsync(Models.Employee employee)
+        public async Task<ServiceResult> AddEmployeeAsync(Models.Employee employee)
         {
             try
             {
                 var validationResult = ValidateEmployee(employee);
                 if (!validationResult.IsValid)
                 {
-                    return (false, validationResult.ErrorMessage);
+                    return ServiceResult.Failure(validationResult.ErrorMessage);
                 }
 
                 var result = await _repository.AddAsync(employee);
                 return result 
-                    ? (true, $"Employee {employee.FullName} added successfully") 
-                    : (false, "Failed to add employee to database");
+                    ? ServiceResult.Ok($"Employee {employee.FullName} added successfully") 
+                    : ServiceResult.Failure("Failed to add employee to database");
             }
             catch (Exception ex)
             {
-                return (false, $"Error adding employee: {ex.Message}");
+                return ServiceResult.Failure($"Error adding employee: {ex.Message}");
             }
         }
 
-        public async Task<(bool Success, string Message)> UpdateEmployeeAsync(Models.Employee employee)
+        public async Task<ServiceResult> UpdateEmployeeAsync(Models.Employee employee)
         {
             try
             {
                 var validationResult = ValidateEmployee(employee);
                 if (!validationResult.IsValid)
                 {
-                    return (false, validationResult.ErrorMessage);
+                    return ServiceResult.Failure(validationResult.ErrorMessage);
                 }
 
                 var exists = await _repository.ExistsAsync(employee.EmployeeID);
                 if (!exists)
                 {
-                    return (false, $"Employee with ID {employee.EmployeeID} not found");
+                    return ServiceResult.Failure($"Employee with ID {employee.EmployeeID} not found");
                 }
 
                 var result = await _repository.UpdateAsync(employee);
                 return result 
-                    ? (true, $"Employee {employee.FullName} updated successfully") 
-                    : (false, "Failed to update employee in database");
+                    ? ServiceResult.Ok($"Employee {employee.FullName} updated successfully") 
+                    : ServiceResult.Failure("Failed to update employee in database");
             }
             catch (Exception ex)
             {
-                return (false, $"Error updating employee: {ex.Message}");
+                return ServiceResult.Failure($"Error updating employee: {ex.Message}");
             }
         }
 
-        public async Task<(bool Success, string Message)> DeleteEmployeeAsync(string employeeId)
+        public async Task<ServiceResult> DeleteEmployeeAsync(string employeeId)
         {
             try
             {
                 if (string.IsNullOrWhiteSpace(employeeId))
                 {
-                    return (false, "Employee ID is required");
+                    return ServiceResult.Failure("Employee ID is required");
                 }
 
                 var result = await _repository.DeleteAsync(employeeId);
                 return result 
-                    ? (true, "Employee record deleted successfully") 
-                    : (false, "Failed to delete employee");
+                    ? ServiceResult.Ok("Employee record deleted successfully") 
+                    : ServiceResult.Failure("Failed to delete employee");
             }
             catch (Exception ex)
             {
-                return (false, $"Error deleting employee: {ex.Message}");
+                return ServiceResult.Failure($"Error deleting employee: {ex.Message}");
             }
         }
 
@@ -103,19 +103,19 @@ namespace kingdom_Preparatory_School_Management_System.Services
             return await _repository.GenerateNextEmployeeIdAsync();
         }
 
-        public async Task<(bool Success, string Message)> TerminateEmployeeAsync(string employeeId, DateTime terminationDate)
+        public async Task<ServiceResult> TerminateEmployeeAsync(string employeeId, DateTime terminationDate)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(employeeId)) return (false, "Employee ID is required.");
+                if (string.IsNullOrWhiteSpace(employeeId)) return ServiceResult.Failure("Employee ID is required.");
                 bool result = await _repository.TerminateAsync(employeeId, terminationDate);
                 return result 
-                    ? (true, "Employee contract terminated successfully.") 
-                    : (false, "Failed to terminate employee record.");
+                    ? ServiceResult.Ok("Employee contract terminated successfully.") 
+                    : ServiceResult.Failure("Failed to terminate employee record.");
             }
             catch (Exception ex)
             {
-                return (false, "Error during termination: " + ex.Message);
+                return ServiceResult.Failure("Error during termination: " + ex.Message);
             }
         }
 

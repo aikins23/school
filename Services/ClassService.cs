@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
+using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 
 namespace kingdom_Preparatory_School_Management_System.Services
@@ -25,37 +26,37 @@ namespace kingdom_Preparatory_School_Management_System.Services
             return await _repository.GetAllClassesTableAsync();
         }
 
-        public async Task<(bool Success, string Message)> SaveClassAsync(Models.ClassConfig config)
+        public async Task<ServiceResult> SaveClassAsync(Models.ClassConfig config)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(config.ClassName)) return (false, "Class name is required.");
-                if (config.TuitionFee < 0) return (false, "Tuition fee cannot be negative.");
+                if (string.IsNullOrWhiteSpace(config.ClassName)) return ServiceResult.Failure("Class name is required.");
+                if (config.TuitionFee < 0) return ServiceResult.Failure("Tuition fee cannot be negative.");
 
                 bool success = await _repository.SaveClassAsync(config);
                 return success 
-                    ? (true, "Class configuration saved successfully.") 
-                    : (false, "Failed to save class configuration.");
+                    ? ServiceResult.Ok("Class configuration saved successfully.") 
+                    : ServiceResult.Failure("Failed to save class configuration.");
             }
             catch (Exception ex)
             {
-                return (false, "Error saving class: " + ex.Message);
+                return ServiceResult.Failure("Error saving class: " + ex.Message);
             }
         }
 
-        public async Task<(bool Success, string Message)> DeleteClassAsync(string className)
+        public async Task<ServiceResult> DeleteClassAsync(string className)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(className)) return (false, "Class name is required.");
+                if (string.IsNullOrWhiteSpace(className)) return ServiceResult.Failure("Class name is required.");
                 bool success = await _repository.DeleteClassAsync(className);
                 return success 
-                    ? (true, "Class configuration deleted successfully.") 
-                    : (false, "Failed to delete class configuration.");
+                    ? ServiceResult.Ok("Class configuration deleted successfully.") 
+                    : ServiceResult.Failure("Failed to delete class configuration.");
             }
             catch (Exception ex)
             {
-                return (false, "Error deleting class: " + ex.Message);
+                return ServiceResult.Failure("Error deleting class: " + ex.Message);
             }
         }
 

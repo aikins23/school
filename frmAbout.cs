@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -9,8 +10,16 @@ using System.Windows.Forms;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    partial class frmAbout : Form
+    public class frmAbout : Form
     {
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(620, 420);
+            this.Name = "frmAbout";
+            this.ResumeLayout(false);
+        }
+
         public frmAbout()
         {
             InitializeComponent();

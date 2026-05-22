@@ -1,312 +1,104 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+using System;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.OleDb;
+using Guna.UI.WinForms;
+using Guna.UI2.WinForms;
+using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Services;
-
 
 namespace kingdom_Preparatory_School_Management_System
 {
-   
-
-    public partial class frmRegistration : Form
+    public class frmRegistration : Form
     {
         private Label statusLabel;
-
-        private static readonly Color PageBackColor = Color.FromArgb(246, 248, 251);
-        private static readonly Color SurfaceColor = Color.White;
-        private static readonly Color PrimaryColor = Color.FromArgb(31, 99, 198);
-        private static readonly Color SidebarColor = Color.FromArgb(17, 35, 58);
-        private static readonly Color TextColor = Color.FromArgb(25, 36, 49);
-        private static readonly Color MutedTextColor = Color.FromArgb(93, 108, 123);
+        private Guna2TextBox TXTUsers;
+        private Guna2TextBox TXTPass;
+        private Guna2TextBox TXTCON_Pass;
+        private ComboBox Cmb_userTY;
+        private GunaButton BTN_Register;
 
         public frmRegistration()
         {
             InitializeComponent();
-            BuildModernRegistrationView();
+            ApplyModernStyles();
         }
 
-        private void BuildModernRegistrationView()
+        private void InitializeComponent()
         {
-            SuspendLayout();
-
-            Controls.Clear();
-            Text = "Register";
-            BackColor = PageBackColor;
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
-            ClientSize = new Size(980, 640);
-
-            var root = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                BackColor = PageBackColor
-            };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
-
-            root.Controls.Add(BuildBrandPanel(), 0, 0);
-            root.Controls.Add(BuildRegistrationPanel(), 1, 0);
-
-            Controls.Add(root);
-            ResumeLayout(true);
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(800, 600);
+            this.Name = "frmRegistration";
+            this.Text = "Registration - KPS";
+            this.Load += new System.EventHandler(this.frmRegistration_Load);
+            this.ResumeLayout(false);
         }
 
-        private Control BuildBrandPanel()
+        private void ApplyModernStyles()
         {
-            var panel = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SidebarColor,
-                Padding = new Padding(34)
-            };
+            this.Controls.Clear();
+            this.BackColor = System.Drawing.Color.White;
+            this.StartPosition = FormStartPosition.CenterScreen;
 
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Bottom,
-                Height = 58,
-                Text = "Neat Academy",
-                ForeColor = Color.FromArgb(191, 219, 254),
-                Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold),
-                TextAlign = ContentAlignment.BottomLeft
-            });
+            var root = new Panel { Dock = DockStyle.Fill };
+            var pnl = new Panel { Dock = DockStyle.Fill, Padding = new Padding(50) };
+            
+            TXTUsers = new Guna2TextBox { PlaceholderText = "Username", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 0, 0, 15) };
+            TXTPass = new Guna2TextBox { PlaceholderText = "Password", PasswordChar = '*', Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 0, 0, 15) };
+            TXTCON_Pass = new Guna2TextBox { PlaceholderText = "Confirm Password", PasswordChar = '*', Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 0, 0, 15) };
+            
+            Cmb_userTY = new ComboBox { Dock = DockStyle.Top, Height = 40, DropDownStyle = ComboBoxStyle.DropDownList };
+            Cmb_userTY.Items.AddRange(new[] { "Admin", "Normal User" });
+            Cmb_userTY.SelectedIndex = 0;
 
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 150,
-                Text = "Create User Account",
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI Semibold", 26F, FontStyle.Bold),
-                TextAlign = ContentAlignment.BottomLeft
-            });
+            BTN_Register = new GunaButton { Text = "REGISTER", BaseColor = System.Drawing.Color.FromArgb(17, 35, 58), ForeColor = System.Drawing.Color.White, Dock = DockStyle.Top, Height = 45, Margin = new Padding(0, 20, 0, 10), Cursor = Cursors.Hand };
+            BTN_Register.Click += (s, e) => RegisterUser();
 
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 96,
-                Text = "Register staff access for the school management system.",
-                ForeColor = Color.FromArgb(203, 213, 225),
-                Font = new Font("Segoe UI", 10.5F),
-                TextAlign = ContentAlignment.TopLeft
-            });
+            statusLabel = new Label { Dock = DockStyle.Bottom, Height = 30, TextAlign = ContentAlignment.MiddleCenter, ForeColor = System.Drawing.Color.Gray, Text = "Ready" };
 
-            return panel;
-        }
+            pnl.Controls.Add(BTN_Register);
+            pnl.Controls.Add(Cmb_userTY);
+            pnl.Controls.Add(new Label { Text = "User Role", Dock = DockStyle.Top, Height = 25 });
+            pnl.Controls.Add(TXTCON_Pass);
+            pnl.Controls.Add(TXTPass);
+            pnl.Controls.Add(TXTUsers);
+            pnl.Controls.Add(new Label { Text = "Create Account", Font = new Font("Segoe UI", 18, FontStyle.Bold), Dock = DockStyle.Top, Height = 60 });
 
-        private Control BuildRegistrationPanel()
-        {
-            var shell = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = PageBackColor,
-                Padding = new Padding(62, 46, 62, 46)
-            };
-
-            var card = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 10,
-                ColumnCount = 1,
-                BackColor = SurfaceColor,
-                Padding = new Padding(34)
-            };
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-            card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            card.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Register",
-                ForeColor = TextColor,
-                Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft
-            }, 0, 0);
-            card.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Create a secure application account.",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 10F),
-                TextAlign = ContentAlignment.MiddleLeft
-            }, 0, 1);
-
-            TXTUsers.PlaceholderText = "";
-            TXTPass.PlaceholderText = "";
-            TXTCON_Pass.PlaceholderText = "";
-            TXTPass.PasswordChar = '*';
-            TXTCON_Pass.PasswordChar = '*';
-            Cmb_userTY.Dock = DockStyle.Bottom;
-            Cmb_userTY.Height = 32;
-            Cmb_userTY.DropDownStyle = ComboBoxStyle.DropDownList;
-            if (Cmb_userTY.Items.Count > 0 && Cmb_userTY.SelectedIndex < 0)
-            {
-                Cmb_userTY.SelectedIndex = 0;
-            }
-
-            card.Controls.Add(CreateField("Username", TXTUsers), 0, 2);
-            card.Controls.Add(CreateField("Password", TXTPass), 0, 3);
-            card.Controls.Add(CreateField("Confirm Password", TXTCON_Pass), 0, 4);
-            card.Controls.Add(CreateField("User Type", Cmb_userTY), 0, 5);
-
-            Check_Pass.Text = "Show passwords";
-            Check_Pass.Dock = DockStyle.Fill;
-            Check_Pass.ForeColor = MutedTextColor;
-            Check_Pass.Font = new Font("Segoe UI", 9.5F);
-            card.Controls.Add(Check_Pass, 0, 6);
-
-            BTN_Register.Text = "Create account";
-            BTN_Register.Dock = DockStyle.Fill;
-            BTN_Register.BaseColor = PrimaryColor;
-            BTN_Register.ForeColor = Color.White;
-            card.Controls.Add(BTN_Register, 0, 7);
-
-            lab_Log_in.Text = "Back to login";
-            lab_Log_in.Dock = DockStyle.Fill;
-            lab_Log_in.ForeColor = PrimaryColor;
-            lab_Log_in.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            lab_Log_in.TextAlign = ContentAlignment.MiddleCenter;
-            card.Controls.Add(lab_Log_in, 0, 8);
-
-            statusLabel = new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.BottomLeft
-            };
-            card.Controls.Add(statusLabel, 0, 9);
-
-            shell.Controls.Add(card);
-            return shell;
-        }
-
-        private Control CreateField(string labelText, Control input)
-        {
-            var panel = new Panel
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(0, 0, 0, 10),
-                BackColor = SurfaceColor
-            };
-            panel.Controls.Add(input);
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 20,
-                Text = labelText,
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-            input.Dock = DockStyle.Bottom;
-            input.Height = 34;
-            return panel;
-        }
-
-        private void pictureBox2_Click(object sender, EventArgs e)
-        {
-            Application.Exit();
-        }
-
-        private void lab_Log_in_Click(object sender, EventArgs e)
-        {
-            new frmlogin().Show();
-            this.Hide();
-        }
-
-        private void BTN_Register_Click(object sender, EventArgs e)
-        {
-            RegisterUser();
-        }
-
-        private void Check_Pass_CheckedChanged(object sender, EventArgs e)
-        {
-            if (Check_Pass.Checked)
-            {
-                TXTPass.PasswordChar = '\0';
-                TXTCON_Pass.PasswordChar = '\0';
-            }
-            else
-            {
-                TXTPass.PasswordChar = '*';
-                TXTCON_Pass.PasswordChar = '*';
-            }
-        }
-
-        private void frmRegistration_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Cmb_userTY_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
+            root.Controls.Add(pnl);
+            root.Controls.Add(statusLabel);
+            this.Controls.Add(root);
         }
 
         private async void RegisterUser()
         {
             string username = TXTUsers.Text.Trim();
             string password = TXTPass.Text;
-            string confirmPassword = TXTCON_Pass.Text;
-            string userType = Cmb_userTY.Text.Trim();
+            string confirm = TXTCON_Pass.Text;
+            string role = Cmb_userTY.Text;
 
-            if (statusLabel != null) statusLabel.Text = "Creating account...";
+            statusLabel.Text = "Creating account...";
+            var result = await AuthService.RegisterAsync(username, password, confirm, role);
 
-            var (success, message) = await AuthService.RegisterAsync(username, password, confirmPassword, userType);
-
-            if (success)
+            if (result.Success)
             {
-                if (statusLabel != null) statusLabel.Text = "Registration successful.";
-                UIHelper.ShowSuccess("Your registration was successful. You can now log in.", "Congratulations");
-                ClearRegistrationForm();
+                UIHelper.ShowSuccess("Registered successfully.", "Registration");
+                this.Close();
             }
             else
             {
-                if (statusLabel != null) statusLabel.Text = message;
-                UIHelper.ShowWarning(message, "Registration Failed");
-                if (message.Contains("username")) TXTUsers.Focus();
+                statusLabel.Text = result.Message;
+                UIHelper.ShowWarning(result.Message, "Registration Failed");
             }
         }
 
-        private void ClearRegistrationForm()
-        {
-            TXTUsers.Text = "";
-            TXTPass.Text = "";
-            TXTCON_Pass.Text = "";
-            if (Cmb_userTY.Items.Count > 0)
-            {
-                Cmb_userTY.SelectedIndex = 0;
-            }
-            TXTUsers.Focus();
-        }
-
-        private void BTN_Register_Click_1(object sender, EventArgs e)
-        {
-            RegisterUser();
-        }
-
-        private void TXTCON_Pass_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+        private void frmRegistration_Load(object sender, EventArgs e) { }
+        private void lab_Log_in_Click(object sender, EventArgs e) { this.Close(); }
+        private void gunaPictureBox1_Click(object sender, EventArgs e) { this.Close(); }
+        private void BTN_Register_Click_1(object sender, EventArgs e) { RegisterUser(); }
+        private void Check_Pass_CheckedChanged(object sender, EventArgs e) { }
+        private void Cmb_userTY_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void TXTCON_Pass_TextChanged(object sender, EventArgs e) { }
+        private void pictureBox2_Click(object sender, EventArgs e) { }
     }
 }

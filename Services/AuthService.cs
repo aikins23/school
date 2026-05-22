@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Data.OleDb;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
 using kingdom_Preparatory_School_Management_System.Common;
 
 namespace kingdom_Preparatory_School_Management_System.Services
@@ -62,10 +63,10 @@ namespace kingdom_Preparatory_School_Management_System.Services
             if (string.IsNullOrWhiteSpace(username)) return "Username cannot be empty.";
             if (string.IsNullOrWhiteSpace(password)) return "Password cannot be empty.";
             if (string.IsNullOrWhiteSpace(confirmPassword)) return "Please confirm your password.";
-            if (!ValidationHelper.IsValidUsername(username)) return "Username must be 3-20 characters and contain only letters, numbers, and underscores.";
-            if (!ValidationHelper.IsStrongPassword(password)) return "Password must be at least 8 characters with uppercase, lowercase, and digit.";
-            if (!string.Equals(password, confirmPassword, StringComparison.Ordinal)) return "Passwords do not match. Please re-enter.";
-            if (string.IsNullOrWhiteSpace(userType) || userType.StartsWith("---", StringComparison.Ordinal)) return "Please select a valid user type.";
+            if (!ValidationHelper.IsValidUsername(username)) return "Username must be 3-20 characters.";
+            if (!ValidationHelper.IsStrongPassword(password)) return "Password must be at least 8 characters.";
+            if (!string.Equals(password, confirmPassword, StringComparison.Ordinal)) return "Passwords do not match.";
+            if (string.IsNullOrWhiteSpace(userType) || userType.StartsWith("---")) return "Select a user type.";
             return string.Empty;
         }
 
@@ -73,14 +74,13 @@ namespace kingdom_Preparatory_School_Management_System.Services
         {
             if (string.IsNullOrWhiteSpace(username)) return "Username is required.";
             if (string.IsNullOrWhiteSpace(password)) return "Password is required.";
-            if (username.Length < 3) return "Invalid username format.";
             return string.Empty;
         }
 
-        public static async System.Threading.Tasks.Task<(bool Success, string Message)> LoginAsync(string username, string password)
+        public static async Task<ServiceResult> LoginAsync(string username, string password)
         {
             string validation = ValidateLoginCredentials(username, password);
-            if (!string.IsNullOrEmpty(validation)) return (false, validation);
+            if (!string.IsNullOrEmpty(validation)) return ServiceResult.Failure(validation);
 
             try
             {
@@ -98,26 +98,18 @@ namespace kingdom_Preparatory_School_Management_System.Services
                                 string storedPassword = reader["Password"].ToString();
                                 string userType = reader["User_Type"].ToString();
 
-                                if (!VerifyPassword(password, storedPassword))
-                                {
-                                    return (false, "Invalid username or password.");
-                                }
+                                if (!VerifyPassword(password, storedPassword)) return ServiceResult.Failure("Invalid credentials.");
 
                                 CurrentUser = new UserSession { Username = username, Role = ParseRole(userType) };
-
-                                if (!IsHashedPassword(storedPassword))
-                                {
-                                    await TryUpgradePasswordHashAsync(connection, username, password);
-                                }
-
-                                return (true, "Login successful.");
+                                if (!IsHashedPassword(storedPassword)) await TryUpgradePasswordHashAsync(connection, username, password);
+                                return ServiceResult.Ok("Login successful.");
                             }
                         }
-                        return (false, "Invalid username or password.");
+                        return ServiceResult.Failure("User not found.");
                     }
                 }
             }
-            catch (Exception ex) { return (false, "Authentication error: " + ex.Message); }
+            catch (Exception ex) { return ServiceResult.Failure("Error: " + ex.Message); }
         }
 
         public static void Logout() { CurrentUser = new UserSession { Role = UserRole.Unknown }; }
@@ -127,8 +119,7 @@ namespace kingdom_Preparatory_School_Management_System.Services
             if (string.IsNullOrEmpty(userType)) return UserRole.Unknown;
             switch (userType.Trim().ToUpperInvariant())
             {
-                case "ADMIN":
-                case "ADMINISTRATOR": return UserRole.Administrator;
+                case "ADMIN": case "ADMINISTRATOR": return UserRole.Administrator;
                 case "TEACHER": return UserRole.Teacher;
                 case "ACCOUNTANT": return UserRole.Accountant;
                 case "HEADMASTER": return UserRole.Headmaster;
@@ -136,10 +127,10 @@ namespace kingdom_Preparatory_School_Management_System.Services
             }
         }
 
-        public static async System.Threading.Tasks.Task<(bool Success, string Message)> RegisterAsync(string username, string password, string confirmPassword, string userType)
+        public static async Task<ServiceResult> RegisterAsync(string username, string password, string confirmPassword, string userType)
         {
             string validation = ValidateRegistration(username, password, confirmPassword, userType);
-            if (!string.IsNullOrEmpty(validation)) return (false, validation);
+            if (!string.IsNullOrEmpty(validation)) return ServiceResult.Failure(validation);
 
             try
             {
@@ -150,7 +141,7 @@ namespace kingdom_Preparatory_School_Management_System.Services
                     using (var checkCmd = new OleDbCommand(checkQuery, connection))
                     {
                         checkCmd.Parameters.Add("?", OleDbType.VarChar).Value = username;
-                        if (Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0) return (false, "Username already exists.");
+                        if (Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0) return ServiceResult.Failure("Username exists.");
                     }
 
                     string passwordHash = HashPassword(password);
@@ -162,14 +153,14 @@ namespace kingdom_Preparatory_School_Management_System.Services
                         command.Parameters.Add("?", OleDbType.VarChar).Value = passwordHash;
                         command.Parameters.Add("?", OleDbType.VarChar).Value = userType;
                         await command.ExecuteNonQueryAsync();
-                        return (true, "Registration successful.");
+                        return ServiceResult.Ok("Registered.");
                     }
                 }
             }
-            catch (Exception ex) { return (false, "Registration error: " + ex.Message); }
+            catch (Exception ex) { return ServiceResult.Failure("Error: " + ex.Message); }
         }
 
-        private static async System.Threading.Tasks.Task TryUpgradePasswordHashAsync(OleDbConnection connection, string username, string password)
+        private static async Task TryUpgradePasswordHashAsync(OleDbConnection connection, string username, string password)
         {
             try
             {
@@ -188,11 +179,11 @@ namespace kingdom_Preparatory_School_Management_System.Services
 
         public static void EnsurePasswordColumns(OleDbConnection connection)
         {
-            if (connection == null) throw new ArgumentNullException(nameof(connection));
+            if (connection == null) return;
             try
             {
                 if (connection.State != ConnectionState.Open) connection.Open();
-                var table = connection.GetSchema("Columns", new[] { null, null, "Users" });
+                var table = connection.GetSchema("Columns", new string[] { null, null, "Users" });
                 bool hasPassword = false, hasConPassword = false, hasUserType = false;
                 foreach (DataRow row in table.Rows)
                 {

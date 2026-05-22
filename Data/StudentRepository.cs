@@ -264,9 +264,9 @@ namespace kingdom_Preparatory_School_Management_System.Data
             }
         }
 
-        public async Task<DataTable> GetAsTableAsync(string filterId = null, string filterClass = null)
+        public async Task<System.Data.DataTable> GetAsTableAsync(string filterId = null, string filterClass = null)
         {
-            var table = new DataTable();
+            var table = new System.Data.DataTable();
             try
             {
                 using (var connection = new OleDbConnection(_connectionString))

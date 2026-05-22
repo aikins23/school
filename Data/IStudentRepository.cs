@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Threading.Tasks;
 
 namespace kingdom_Preparatory_School_Management_System.Data
@@ -17,9 +18,9 @@ namespace kingdom_Preparatory_School_Management_System.Data
         Task<bool> DeleteAsync(string studentId);
         Task<bool> ExistsAsync(string studentId);
         Task<string> GenerateNextStudentIdAsync();
-        Task<DataTable> GetAsTableAsync(string filterId = null, string filterClass = null);
+        Task<System.Data.DataTable> GetAsTableAsync(string filterId = null, string filterClass = null);
         Task<bool> UpdateStudentClassBatchAsync(IEnumerable<string> studentIds, string newClassId);
         Task<bool> RollOutAsync(string studentId);
-        Task<DataTable> GetRolledOutAsTableAsync();
+        Task<System.Data.DataTable> GetRolledOutAsTableAsync();
     }
 }

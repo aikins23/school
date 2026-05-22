@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 using System.Threading.Tasks;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
@@ -23,7 +25,7 @@ namespace kingdom_Preparatory_School_Management_System.Services
         /// <summary>
         /// Adds a new student and their initial fee records after validation
         /// </summary>
-        public async Task<(bool Success, string Message)> AddStudentAsync(Models.Student student)
+        public async Task<ServiceResult> AddStudentAsync(Models.Student student)
         {
             try
             {
@@ -31,20 +33,20 @@ namespace kingdom_Preparatory_School_Management_System.Services
                 var validationResult = ValidateStudent(student);
                 if (!validationResult.IsValid)
                 {
-                    return (false, validationResult.ErrorMessage);
+                    return ServiceResult.Failure(validationResult.ErrorMessage);
                 }
 
                 // Check if student already exists (if ID provided)
                 if (!string.IsNullOrWhiteSpace(student.StudentID) && await _repository.ExistsAsync(student.StudentID))
                 {
-                    return (false, "Student with this ID already exists");
+                    return ServiceResult.Failure("Student with this ID already exists");
                 }
 
                 // Add student to database
                 var result = await _repository.AddAsync(student);
                 if (!result)
                 {
-                    return (false, "Failed to add student to database");
+                    return ServiceResult.Failure("Failed to add student to database");
                 }
 
                 // Handle initial fee records
@@ -52,37 +54,37 @@ namespace kingdom_Preparatory_School_Management_System.Services
                 await _feeRepository.AddInitialFeeRecordAsync(student.StudentID, student.ClassID, fee);
                 await _feeRepository.AddInitialPaymentRecordAsync(student.StudentID, student.ClassID, student.FullName, fee);
 
-                return (true, $"Student {student.FullName} added successfully with opening fee record");
+                return ServiceResult.Ok($"Student {student.FullName} added successfully with opening fee record");
             }
             catch (Exception ex)
             {
-                return (false, $"Error adding student: {ex.Message}");
+                return ServiceResult.Failure($"Error adding student: {ex.Message}");
             }
         }
 
         /// <summary>
         /// Updates an existing student and their fee records
         /// </summary>
-        public async Task<(bool Success, string Message)> UpdateStudentAsync(Models.Student student)
+        public async Task<ServiceResult> UpdateStudentAsync(Models.Student student)
         {
             try
             {
                 var validationResult = ValidateStudent(student);
                 if (!validationResult.IsValid)
                 {
-                    return (false, validationResult.ErrorMessage);
+                    return ServiceResult.Failure(validationResult.ErrorMessage);
                 }
 
                 var exists = await _repository.ExistsAsync(student.StudentID);
                 if (!exists)
                 {
-                    return (false, $"Student with ID {student.StudentID} not found");
+                    return ServiceResult.Failure($"Student with ID {student.StudentID} not found");
                 }
 
                 var result = await _repository.UpdateAsync(student);
                 if (!result)
                 {
-                    return (false, "Failed to update student in database");
+                    return ServiceResult.Failure("Failed to update student in database");
                 }
 
                 // Update fee records
@@ -90,34 +92,34 @@ namespace kingdom_Preparatory_School_Management_System.Services
                 await _feeRepository.UpdateFeeRecordAsync(student.StudentID, student.ClassID, fee);
                 await _feeRepository.UpdatePaymentRecordAsync(student.StudentID, student.ClassID, student.FullName, fee);
 
-                return (true, $"Student {student.FullName} updated successfully");
+                return ServiceResult.Ok($"Student {student.FullName} updated successfully");
             }
             catch (Exception ex)
             {
-                return (false, $"Error updating student: {ex.Message}");
+                return ServiceResult.Failure($"Error updating student: {ex.Message}");
             }
         }
 
         /// <summary>
         /// Deletes a student
         /// </summary>
-        public async Task<(bool Success, string Message)> DeleteStudentAsync(string studentId)
+        public async Task<ServiceResult> DeleteStudentAsync(string studentId)
         {
             try
             {
                 if (string.IsNullOrWhiteSpace(studentId))
                 {
-                    return (false, "Student ID is required");
+                    return ServiceResult.Failure("Student ID is required");
                 }
 
                 var result = await _repository.DeleteAsync(studentId);
                 return result 
-                    ? (true, "Student deleted successfully") 
-                    : (false, "Failed to delete student");
+                    ? ServiceResult.Ok("Student deleted successfully") 
+                    : ServiceResult.Failure("Failed to delete student");
             }
             catch (Exception ex)
             {
-                return (false, $"Error deleting student: {ex.Message}");
+                return ServiceResult.Failure($"Error deleting student: {ex.Message}");
             }
         }
 
@@ -169,37 +171,37 @@ namespace kingdom_Preparatory_School_Management_System.Services
             return await _repository.GetRolledOutAsTableAsync();
         }
 
-        public async Task<(bool Success, string Message)> PromoteStudentsAsync(IEnumerable<string> studentIds, string targetClassId)
+        public async Task<ServiceResult> PromoteStudentsAsync(IEnumerable<string> studentIds, string targetClassId)
         {
-            if (studentIds == null || !studentIds.Any()) return (false, "No students selected for promotion.");
-            if (string.IsNullOrWhiteSpace(targetClassId)) return (false, "Target class is required.");
+            if (studentIds == null || !studentIds.Any()) return ServiceResult.Failure("No students selected for promotion.");
+            if (string.IsNullOrWhiteSpace(targetClassId)) return ServiceResult.Failure("Target class is required.");
 
             try
             {
                 bool result = await _repository.UpdateStudentClassBatchAsync(studentIds, targetClassId);
                 return result 
-                    ? (true, $"{studentIds.Count()} student(s) promoted to {targetClassId} successfully.") 
-                    : (false, "Failed to promote students.");
+                    ? ServiceResult.Ok($"{studentIds.Count()} student(s) promoted to {targetClassId} successfully.") 
+                    : ServiceResult.Failure("Failed to promote students.");
             }
             catch (Exception ex)
             {
-                return (false, "Error during promotion: " + ex.Message);
+                return ServiceResult.Failure("Error during promotion: " + ex.Message);
             }
         }
 
-        public async Task<(bool Success, string Message)> RollOutStudentAsync(string studentId)
+        public async Task<ServiceResult> RollOutStudentAsync(string studentId)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(studentId)) return (false, "Student ID is required.");
+                if (string.IsNullOrWhiteSpace(studentId)) return ServiceResult.Failure("Student ID is required.");
                 bool result = await _repository.RollOutAsync(studentId);
                 return result 
-                    ? (true, "Student rolled out successfully.") 
-                    : (false, "Failed to roll out student.");
+                    ? ServiceResult.Ok("Student rolled out successfully.") 
+                    : ServiceResult.Failure("Failed to roll out student.");
             }
             catch (Exception ex)
             {
-                return (false, "Error during roll out: " + ex.Message);
+                return ServiceResult.Failure("Error during roll out: " + ex.Message);
             }
         }
 

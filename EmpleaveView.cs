@@ -1,107 +1,119 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
+using Guna.UI.WinForms;
+using Guna.UI2.WinForms;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 using kingdom_Preparatory_School_Management_System.Services;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class EmpleaveView : Form
+    public class EmpleaveView : Form
     {
         private readonly LeaveService _leaveService;
+        private Label statusLabel;
+        private DataTable leaveTable;
+
+        private static readonly System.Drawing.Color Navy = UiTheme.Navy;
+
+        // Designer fields
+        private Guna.UI.WinForms.GunaPictureBox gunaPictureBox1;
+        private Guna.UI.WinForms.GunaPictureBox gunaPictureBox4;
+        private Guna.UI.WinForms.GunaButton gunaButton2;
+        private Guna.UI.WinForms.GunaDataGridView data;
+        private System.Windows.Forms.DataGridViewImageColumn VIEW;
+        private Guna2TextBox txtID;
+        private Guna.UI2.WinForms.Guna2HtmlLabel guna2HtmlLabel1;
+        private Guna.UI.WinForms.GunaButton gunaButton3;
+        private Guna.UI.WinForms.GunaPictureBox gunaPictureBox3;
+        public Guna.UI.WinForms.GunaComboBox cmb_cd;
+        private System.Windows.Forms.MenuStrip menuStrip1;
 
         public EmpleaveView()
         {
             InitializeComponent();
-            
-            // Initialize modern architecture
-            var repository = new LeaveRepository(AppConfig.ConnectionString);
-            _leaveService = new LeaveService(repository);
-
+            var repo = new LeaveRepository(AppConfig.ConnectionString);
+            _leaveService = new LeaveService(repo);
+            BuildModernLayout();
+            NavigationSidebar.AddTo(this);
             UiTheme.Apply(this);
-            UiTheme.StyleDataGrid(data);
         }
 
-        private async void EmpleaveView_Load(object sender, EventArgs e) { await LoadData(); }
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1200, 800);
+            this.Name = "EmpleaveView";
+            this.Text = "Employee Leave History";
+            this.Load += new System.EventHandler(this.EmpleaveView_Load);
+            this.ResumeLayout(false);
+        }
+
+        private void BuildModernLayout()
+        {
+            SuspendLayout();
+            BackColor = UiTheme.Page;
+
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(230, 20, 20, 20) };
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var pnlHeader = new Panel { Dock = DockStyle.Fill };
+            pnlHeader.Controls.Add(new Label { Text = "Leave View", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Navy, AutoSize = true });
+            root.Controls.Add(pnlHeader, 0, 0);
+
+            var pnlFilters = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 10, 0, 0) };
+            txtID = new Guna2TextBox { Width = 150, PlaceholderText = "Search ID..." };
+            txtID.TextChanged += (s, e) => ApplyFilters();
+            
+            pnlFilters.Controls.Add(txtID);
+            root.Controls.Add(pnlFilters, 0, 1);
+
+            data = new Guna.UI.WinForms.GunaDataGridView { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false };
+            root.Controls.Add(data, 0, 2);
+
+            statusLabel = new Label { Dock = DockStyle.Bottom, Height = 30 };
+            this.Controls.Add(statusLabel);
+
+            Controls.Add(root);
+            ResumeLayout(true);
+        }
 
         private async System.Threading.Tasks.Task LoadData()
         {
-            try
-            {
-                string statusFilter = cmb_cd.SelectedIndex > 0 ? cmb_cd.Text : "ALL";
-                DataTable dt = await _leaveService.GetLeaveRequestsTableAsync(statusFilter);
-                
-                data.DataSource = dt;
-                ApplyConditionalFormatting();
-            }
-            catch (Exception ex) { UIHelper.ShowError("Error loading leave data: " + ex.Message, "Leave View"); }
+            try {
+                statusLabel.Text = "Loading...";
+                leaveTable = await _leaveService.GetLeaveRequestsTableAsync();
+                data.DataSource = leaveTable;
+                ApplyFilters();
+            } catch (Exception ex) { UIHelper.ShowError(ex.Message, "Leave View"); }
         }
 
-        private void ApplyConditionalFormatting()
+        private void ApplyFilters()
         {
-            foreach (DataGridViewRow row in data.Rows)
-            {
-                if (row.Cells["STATUS"].Value == null) continue;
-                string status = row.Cells["STATUS"].Value.ToString().ToUpperInvariant();
-                
-                if (status == "APPROVED")
-                {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(220, 252, 231);
-                    row.DefaultCellStyle.ForeColor = Color.FromArgb(22, 101, 52);
-                }
-                else if (status == "PENDING")
-                {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(254, 249, 195);
-                    row.DefaultCellStyle.ForeColor = Color.FromArgb(113, 63, 18);
-                }
-                else if (status == "DENIED" || status == "REJECTED")
-                {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 228, 230);
-                    row.DefaultCellStyle.ForeColor = Color.FromArgb(159, 18, 57);
-                }
-            }
+            if (leaveTable == null) return;
+            string filter = "";
+            if (!string.IsNullOrEmpty(txtID.Text)) filter = $"EmployeeID LIKE '%{txtID.Text}%'";
+            leaveTable.DefaultView.RowFilter = filter;
         }
 
-        private async void txtID_TextChanged(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtID.Text)) await LoadData();
-            else
-            {
-                // Simple client-side search for ID on the existing table
-                if (data.DataSource is DataTable dt)
-                {
-                    dt.DefaultView.RowFilter = $"ID LIKE '%{txtID.Text.Trim().Replace("'", "''")}%'";
-                }
-            }
-        }
-
-        private async void cmb_cd_SelectedIndexChanged(object sender, EventArgs e) { await LoadData(); }
-
-        private void data_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
-            string columnName = data.Columns[e.ColumnIndex].Name;
-
-            if (columnName == "VIEW")
-            {
-                var rowData = new Dictionary<string, string>();
-                foreach (DataGridViewCell cell in data.Rows[e.RowIndex].Cells)
-                {
-                    if (cell.OwningColumn != null) rowData[cell.OwningColumn.Name] = cell.Value?.ToString() ?? "";
-                }
-
-                var detailForm = new frmLeaveDetails(rowData);
-                if (detailForm.ShowDialog() == DialogResult.OK)
-                {
-                    _ = LoadData();
-                }
-            }
-        }
-
-        private void gunaPictureBox1_Click(object sender, EventArgs e) { this.Close(); }
+        private async void EmpleaveView_Load(object sender, EventArgs e) { await LoadData(); }
+        private void gunaPictureBox1_Click(object sender, EventArgs e) { Close(); }
         private void gunaButton2_Click(object sender, EventArgs e) { _ = LoadData(); }
+        private void studentsToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void employersToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void classToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void studentsToolStripMenuItem1_Click(object sender, EventArgs e) { }
+        private void employersToolStripMenuItem1_Click(object sender, EventArgs e) { }
+        private void classToolStripMenuItem1_Click(object sender, EventArgs e) { }
+        private void makePaymentToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void aboutToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void cmb_cd_SelectedIndexChanged_1(object sender, EventArgs e) { _ = LoadData(); }
+        private void txtID_TextChanged(object sender, EventArgs e) { ApplyFilters(); }
+        private void data_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
     }
 }

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using Guna.UI.WinForms;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 using kingdom_Preparatory_School_Management_System.Services;
@@ -11,7 +13,7 @@ using kingdom_Preparatory_School_Management_System.Models;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class frmAttendance : Form
+    public class frmAttendance : Form
     {
         private readonly AttendanceService _attendanceService;
         private Guna.UI2.WinForms.Guna2DataGridView dataGrid;
@@ -25,6 +27,15 @@ namespace kingdom_Preparatory_School_Management_System
         private static readonly Color PageBackColor = UiTheme.Page;
         private static readonly Color SurfaceColor = UiTheme.Surface;
         private static readonly Color Navy = UiTheme.Navy;
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1180, 720);
+            this.Name = "frmAttendance";
+            this.Load += new System.EventHandler(this.frmAttendance_Load);
+            this.ResumeLayout(false);
+        }
 
         public frmAttendance()
         {
@@ -316,16 +327,16 @@ namespace kingdom_Preparatory_School_Management_System
             }
 
             lblStats.Text = "Saving...";
-            var (success, message) = await _attendanceService.SaveBatchAsync(records);
+            var result = await _attendanceService.SaveBatchAsync(records);
 
-            if (success)
+            if (result.Success)
             {
-                UIHelper.ShowSuccess(message, "Attendance");
+                UIHelper.ShowSuccess(result.Message, "Attendance");
                 await LoadTargetList();
             }
             else
             {
-                UIHelper.ShowError(message, "Attendance");
+                UIHelper.ShowError(result.Message, "Attendance");
                 lblStats.Text = "Save failed.";
             }
         }

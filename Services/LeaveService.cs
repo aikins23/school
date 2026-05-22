@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
+using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 
 namespace kingdom_Preparatory_School_Management_System.Services
@@ -15,40 +16,40 @@ namespace kingdom_Preparatory_School_Management_System.Services
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
-        public async Task<(bool Success, string Message)> ApplyForLeaveAsync(Models.LeaveRequest request)
+        public async Task<ServiceResult> ApplyForLeaveAsync(Models.LeaveRequest request)
         {
             try
             {
                 if (request.EndDate.Date < request.StartDate.Date)
                 {
-                    return (false, "End date cannot be before start date.");
+                    return ServiceResult.Failure("End date cannot be before start date.");
                 }
 
                 request.Status = "PENDING";
                 bool success = await _repository.AddLeaveRequestAsync(request);
                 return success 
-                    ? (true, "Leave application submitted successfully.") 
-                    : (false, "Failed to submit leave application.");
+                    ? ServiceResult.Ok("Leave application submitted successfully.") 
+                    : ServiceResult.Failure("Failed to submit leave application.");
             }
             catch (Exception ex)
             {
-                return (false, "Error applying for leave: " + ex.Message);
+                return ServiceResult.Failure("Error applying for leave: " + ex.Message);
             }
         }
 
-        public async Task<(bool Success, string Message)> UpdateLeaveStatusAsync(Models.LeaveRequest request, string newStatus)
+        public async Task<ServiceResult> UpdateLeaveStatusAsync(Models.LeaveRequest request, string newStatus)
         {
             try
             {
                 request.Status = newStatus;
                 bool success = await _repository.UpdateLeaveRequestAsync(request);
                 return success 
-                    ? (true, $"Leave application {newStatus.ToLower()} successfully.") 
-                    : (false, $"Failed to {newStatus.ToLower()} leave application.");
+                    ? ServiceResult.Ok($"Leave application {newStatus.ToLower()} successfully.") 
+                    : ServiceResult.Failure($"Failed to {newStatus.ToLower()} leave application.");
             }
             catch (Exception ex)
             {
-                return (false, "Error updating leave status: " + ex.Message);
+                return ServiceResult.Failure("Error updating leave status: " + ex.Message);
             }
         }
 

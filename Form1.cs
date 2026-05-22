@@ -9,9 +9,35 @@ using kingdom_Preparatory_School_Management_System.Services;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class Form1 : Form
+    public class Form1 : Form
     {
         private readonly StudentService _studentService;
+        private Guna.UI.WinForms.GunaDataGridView data;
+
+        private void InitializeComponent()
+        {
+            this.data = new Guna.UI.WinForms.GunaDataGridView();
+            ((System.ComponentModel.ISupportInitialize)(this.data)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // data
+            // 
+            this.data.ColumnHeadersHeight = 20;
+            this.data.Location = new System.Drawing.Point(0, 50);
+            this.data.Name = "data";
+            this.data.Size = new System.Drawing.Size(1000, 600);
+            this.data.TabIndex = 0;
+            this.data.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.data_CellContentClick);
+            // 
+            // Form1
+            // 
+            this.ClientSize = new System.Drawing.Size(1000, 700);
+            this.Controls.Add(this.data);
+            this.Name = "Form1";
+            this.Load += new System.EventHandler(this.Form1_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.data)).EndInit();
+            this.ResumeLayout(false);
+        }
 
         public Form1()
         {

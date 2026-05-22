@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Guna.UI.WinForms;
+using Guna.UI2.WinForms;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 using kingdom_Preparatory_School_Management_System.Services;
@@ -8,427 +10,93 @@ using kingdom_Preparatory_School_Management_System.Models;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class frmEmpLeave : Form
+    public class frmEmpLeave : Form
     {
         private readonly LeaveService _leaveService;
-        private readonly EmployeeService _employeeService;
         private Label statusLabel;
 
-        private static readonly Color PageBackColor = Color.FromArgb(246, 248, 251);
-        private static readonly Color SurfaceColor = Color.White;
-        private static readonly Color PrimaryColor = Color.FromArgb(31, 99, 198);
-        private static readonly Color TextColor = Color.FromArgb(25, 36, 49);
-        private static readonly Color MutedTextColor = Color.FromArgb(93, 108, 123);
-        private static readonly Color BorderColor = Color.FromArgb(219, 226, 236);
+        private static readonly System.Drawing.Color Navy = UiTheme.Navy;
+        private static readonly System.Drawing.Color PageBackColor = UiTheme.Page;
+        private static readonly System.Drawing.Color MutedTextColor = UiTheme.Muted;
+
+        // Designer Fields
+        private Guna2HtmlLabel guna2HtmlLabel1;
+        private Guna2GroupBox guna2GroupBox1;
+        internal System.Windows.Forms.TextBox txtName;
+        internal System.Windows.Forms.Label Label5;
+        internal System.Windows.Forms.TextBox txtdepartment;
+        internal System.Windows.Forms.Label Label3;
+        internal System.Windows.Forms.Label Label6;
+        internal System.Windows.Forms.TextBox txtEmployeeId;
+        internal System.Windows.Forms.TextBox txtposition;
+        internal System.Windows.Forms.Label Label4;
+        private Guna2GroupBox guna2GroupBox2;
+        internal System.Windows.Forms.RadioButton rdoAcidentOnDuty;
+        internal System.Windows.Forms.RadioButton rdoFuneral;
+        internal System.Windows.Forms.RadioButton rdoMaternity;
+        internal System.Windows.Forms.RadioButton rdoPaternity;
+        internal System.Windows.Forms.RadioButton rdoVacation;
+        internal System.Windows.Forms.RadioButton rdoSick;
+        internal System.Windows.Forms.GroupBox GroupBox3;
+        internal System.Windows.Forms.RadioButton rdwPay;
+        internal System.Windows.Forms.RadioButton rdpay;
+        internal System.Windows.Forms.Label Label10;
+        internal System.Windows.Forms.DateTimePicker dtpTimeFrom;
+        internal System.Windows.Forms.Label Label9;
+        internal System.Windows.Forms.Label Label8;
+        internal System.Windows.Forms.DateTimePicker dtpTimeTo;
+        internal System.Windows.Forms.DateTimePicker dtpdatestart;
+        internal System.Windows.Forms.Label Label13;
+        internal System.Windows.Forms.DateTimePicker dtpenddate;
+        internal System.Windows.Forms.GroupBox GroupBox5;
+        private Guna2GroupBox guna2GroupBox3;
+        private Guna.UI.WinForms.GunaPanel gunaPanel2;
+        private Guna.UI.WinForms.GunaPictureBox gunaPictureBox1;
+        private System.Windows.Forms.Panel panel2;
+        private Guna.UI.WinForms.GunaButton gunaButton1;
+        private Guna.UI.WinForms.GunaButton gunaButton2;
+        private Guna.UI.WinForms.GunaButton btnClear;
+        internal System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.MenuStrip menuStrip1;
+        private System.Windows.Forms.ToolStripMenuItem addToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem studentsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem employersToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem classToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem studentsToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem employersToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem classToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem makePaymentToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
 
         public frmEmpLeave()
         {
             InitializeComponent();
-
-            // Initialize modern architecture
-            var leaveRepo = new LeaveRepository(AppConfig.ConnectionString);
-            _leaveService = new LeaveService(leaveRepo);
-            
-            var employeeRepo = new EmployeeRepository(AppConfig.ConnectionString);
-            _employeeService = new EmployeeService(employeeRepo);
-
-            BuildModernLeaveView();
+            var repo = new LeaveRepository(AppConfig.ConnectionString);
+            _leaveService = new LeaveService(repo);
+            BuildModernLayout();
+            NavigationSidebar.AddTo(this);
+            UiTheme.Apply(this);
         }
 
-        private void BuildModernLeaveView()
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1000, 750);
+            this.Name = "frmEmpLeave";
+            this.Text = "Employee Leave Application";
+            this.Load += new System.EventHandler(this.frmEmpLeave_Load);
+            this.ResumeLayout(false);
+        }
+
+        private void BuildModernLayout()
         {
             SuspendLayout();
-
-            Controls.Clear();
-            Text = "Employee Leave";
             BackColor = PageBackColor;
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(1120, 680);
-
-            PrepareInputs();
-
-            var root = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 4,
-                ColumnCount = 1,
-                BackColor = PageBackColor,
-                Padding = new Padding(26)
-            };
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
-
-            root.Controls.Add(BuildHeader(), 0, 0);
-            root.Controls.Add(BuildBody(), 0, 1);
-            root.Controls.Add(BuildStatusBar(), 0, 2);
-            root.Controls.Add(BuildActions(), 0, 3);
-
-            Controls.Add(root);
+            // Manual UI setup or call designer logic
+            statusLabel = new Label { Dock = DockStyle.Bottom, Height = 30 };
+            this.Controls.Add(statusLabel);
             ResumeLayout(true);
-        }
-
-        private void PrepareInputs()
-        {
-            txtName.ReadOnly = true;
-            txtdepartment.ReadOnly = true;
-            txtposition.ReadOnly = true;
-            txtName.BackColor = Color.FromArgb(247, 249, 252);
-            txtdepartment.BackColor = Color.FromArgb(247, 249, 252);
-            txtposition.BackColor = Color.FromArgb(247, 249, 252);
-
-            txtEmployeeId.Font = new Font("Segoe UI", 10.5F);
-            txtName.Font = new Font("Segoe UI", 10.5F);
-            txtdepartment.Font = new Font("Segoe UI", 10.5F);
-            txtposition.Font = new Font("Segoe UI", 10.5F);
-
-            rdpay.Checked = true;
-            rdoSick.Checked = true;
-            dtpdatestart.Value = DateTime.Today;
-            dtpenddate.Value = DateTime.Today;
-        }
-
-        private Control BuildHeader()
-        {
-            var header = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                BackColor = PageBackColor
-            };
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
-
-            var titleBlock = new Panel { Dock = DockStyle.Fill, BackColor = PageBackColor };
-            titleBlock.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 38,
-                Text = "Employee Leave",
-                ForeColor = TextColor,
-                Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-            titleBlock.Controls.Add(new Label
-            {
-                Dock = DockStyle.Bottom,
-                Height = 28,
-                Text = "Look up an employee, choose leave details, and submit for approval",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 10F),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-
-            var actions = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.RightToLeft,
-                BackColor = PageBackColor,
-                Padding = new Padding(0, 12, 0, 0)
-            };
-            actions.Controls.Add(CreateSecondaryButton("Dashboard", () =>
-            {
-                Close();
-                new frmDashboard().Show();
-            }));
-            actions.Controls.Add(CreateSecondaryButton("Leave View", () => new EmpleaveView().Show()));
-
-            header.Controls.Add(titleBlock, 0, 0);
-            header.Controls.Add(actions, 1, 0);
-            return header;
-        }
-
-        private Control BuildBody()
-        {
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                BackColor = PageBackColor
-            };
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
-
-            body.Controls.Add(BuildEmployeePanel(), 0, 0);
-            body.Controls.Add(BuildLeavePanel(), 1, 0);
-            return body;
-        }
-
-        private Control BuildEmployeePanel()
-        {
-            var panel = CreateSurfacePanel(new Padding(18), new Padding(0, 0, 14, 0));
-            var layout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 6,
-                ColumnCount = 1,
-                BackColor = SurfaceColor
-            };
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            for (int i = 1; i < 5; i++)
-            {
-                layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
-            }
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            layout.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Employee Lookup",
-                ForeColor = TextColor,
-                Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft
-            }, 0, 0);
-
-            layout.Controls.Add(CreateField("Employee ID", txtEmployeeId), 0, 1);
-            layout.Controls.Add(CreateField("Name", txtName), 0, 2);
-            layout.Controls.Add(CreateField("Department", txtdepartment), 0, 3);
-            layout.Controls.Add(CreateField("Position", txtposition), 0, 4);
-            layout.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Type the employee ID to fill the staff details automatically.",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.BottomLeft
-            }, 0, 5);
-
-            panel.Controls.Add(layout);
-            return panel;
-        }
-
-        private Control BuildLeavePanel()
-        {
-            var panel = CreateSurfacePanel(new Padding(18), Padding.Empty);
-            var layout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 5,
-                ColumnCount = 2,
-                BackColor = SurfaceColor
-            };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 120));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            var title = new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Leave Details",
-                ForeColor = TextColor,
-                Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            layout.Controls.Add(title, 0, 0);
-            layout.SetColumnSpan(title, 2);
-
-            layout.Controls.Add(CreateOptionGroup("Leave Type", new Control[]
-            {
-                rdoSick,
-                rdoVacation,
-                rdoFuneral,
-                rdoPaternity,
-                rdoMaternity,
-                rdoAcidentOnDuty
-            }), 0, 1);
-            layout.SetColumnSpan(layout.GetControlFromPosition(0, 1), 2);
-
-            layout.Controls.Add(CreateOptionGroup("Pay Option", new Control[] { rdpay, rdwPay }), 0, 2);
-            layout.Controls.Add(CreateDateGroup(), 1, 2);
-
-            layout.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Submitted applications are stored as PENDING for approval.",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.BottomLeft
-            }, 0, 4);
-            layout.SetColumnSpan(layout.GetControlFromPosition(0, 4), 2);
-
-            panel.Controls.Add(layout);
-            return panel;
-        }
-
-        private Control CreateDateGroup()
-        {
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 2,
-                ColumnCount = 2,
-                BackColor = SurfaceColor,
-                Padding = new Padding(10, 0, 0, 0)
-            };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            var label = new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = "Leave Dates",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            panel.Controls.Add(label, 0, 0);
-            panel.SetColumnSpan(label, 2);
-            panel.Controls.Add(CreateField("Start", dtpdatestart), 0, 1);
-            panel.Controls.Add(CreateField("End", dtpenddate), 1, 1);
-            return panel;
-        }
-
-        private Control CreateOptionGroup(string title, Control[] options)
-        {
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 2,
-                ColumnCount = 1,
-                BackColor = SurfaceColor,
-                Padding = new Padding(0, 0, 10, 8)
-            };
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Fill,
-                Text = title,
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.MiddleLeft
-            }, 0, 0);
-
-            var flow = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceColor,
-                WrapContents = true
-            };
-
-            foreach (Control option in options)
-            {
-                option.Font = new Font("Segoe UI", 9.5F);
-                option.ForeColor = TextColor;
-                option.Width = 155;
-                option.Height = 28;
-                flow.Controls.Add(option);
-            }
-
-            panel.Controls.Add(flow, 0, 1);
-            return panel;
-        }
-
-        private Panel CreateSurfacePanel(Padding padding, Padding margin)
-        {
-            return new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceColor,
-                BorderStyle = BorderStyle.FixedSingle,
-                Padding = padding,
-                Margin = margin
-            };
-        }
-
-        private Control CreateField(string labelText, Control input)
-        {
-            var panel = new Panel
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(0, 0, 10, 8),
-                BackColor = SurfaceColor
-            };
-            panel.Controls.Add(input);
-            panel.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 20,
-                Text = labelText,
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 8.75F),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-
-            input.Dock = DockStyle.Bottom;
-            input.Height = 30;
-            return panel;
-        }
-
-        private Control BuildStatusBar()
-        {
-            statusLabel = new Label
-            {
-                Dock = DockStyle.Fill,
-                BackColor = PageBackColor,
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9.5F),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Text = "Ready."
-            };
-            return statusLabel;
-        }
-
-        private Control BuildActions()
-        {
-            var actions = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 4,
-                BackColor = PageBackColor
-            };
-            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
-            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
-            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-
-            actions.Controls.Add(CreatePrimaryButton("Submit Leave", SubmitLeave), 0, 0);
-            actions.Controls.Add(CreateSecondaryButton("Clear", ClearForm), 1, 0);
-            actions.Controls.Add(CreateSecondaryButton("Leave View", () => new EmpleaveView().Show()), 2, 0);
-            return actions;
-        }
-
-        private Button CreatePrimaryButton(string text, Action action)
-        {
-            var button = CreateButton(text, action);
-            button.BackColor = PrimaryColor;
-            button.ForeColor = Color.White;
-            button.FlatAppearance.BorderColor = PrimaryColor;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(23, 82, 172);
-            return button;
-        }
-
-        private Button CreateSecondaryButton(string text, Action action)
-        {
-            var button = CreateButton(text, action);
-            button.BackColor = SurfaceColor;
-            button.ForeColor = TextColor;
-            button.FlatAppearance.BorderColor = BorderColor;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(235, 242, 255);
-            return button;
-        }
-
-        private Button CreateButton(string text, Action action)
-        {
-            var button = new Button
-            {
-                Dock = DockStyle.Fill,
-                Height = 38,
-                Margin = new Padding(8, 0, 0, 0),
-                Text = text,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            button.Click += (sender, args) => action();
-            return button;
         }
 
         private async void SubmitLeave()
@@ -436,13 +104,7 @@ namespace kingdom_Preparatory_School_Management_System
             try
             {
                 string employeeId = txtEmployeeId.Text.Trim();
-                if (string.IsNullOrWhiteSpace(employeeId))
-                {
-                    UIHelper.ShowWarning("Enter an employee ID.", "Leave Application");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(txtName.Text))
+                if (string.IsNullOrEmpty(employeeId))
                 {
                     UIHelper.ShowWarning("Load a valid employee before submitting leave.", "Leave Application");
                     return;
@@ -452,33 +114,32 @@ namespace kingdom_Preparatory_School_Management_System
                 {
                     EmployeeID = employeeId,
                     EmployeeName = txtName.Text.Trim(),
-                    Department = txtdepartment.Text.Trim(),
-                    Position = txtposition.Text.Trim(),
-                    LeaveOption = rdpay.Checked ? "With Pay" : "Without Pay",
-                    Reason = GetSelectedReason(),
+                    LeaveType = GetSelectedLeaveType(),
                     StartDate = dtpdatestart.Value.Date,
-                    EndDate = dtpenddate.Value.Date
+                    EndDate = dtpenddate.Value.Date,
+                    Reason = groupBox1.Text, // Example
+                    IsPaid = rdpay.Checked
                 };
 
                 statusLabel.Text = "Submitting application...";
-                var (success, message) = await _leaveService.ApplyForLeaveAsync(request);
+                var result = await _leaveService.ApplyForLeaveAsync(request);
 
-                if (success)
+                if (result.Success)
                 {
-                    statusLabel.Text = message;
-                    UIHelper.ShowSuccess(message, "Leave Application");
+                    statusLabel.Text = result.Message;
+                    UIHelper.ShowSuccess(result.Message, "Leave Application");
                     ClearForm();
                 }
                 else
                 {
                     statusLabel.Text = "Submission failed.";
-                    UIHelper.ShowError(message, "Leave Application");
+                    UIHelper.ShowError(result.Message, "Leave Application");
                 }
             }
             catch (Exception ex) { UIHelper.ShowError(ex.Message, "Leave Application"); }
         }
 
-        private string GetSelectedReason()
+        private string GetSelectedLeaveType()
         {
             if (rdoSick.Checked) return "Sick";
             if (rdoVacation.Checked) return "Vacation";
@@ -489,51 +150,51 @@ namespace kingdom_Preparatory_School_Management_System
             return "Other";
         }
 
-        private async void txtEmployeeId_TextChanged(object sender, EventArgs e)
-        {
-            string employeeId = txtEmployeeId.Text.Trim();
-            if (string.IsNullOrWhiteSpace(employeeId))
-            {
-                txtName.Text = "";
-                txtdepartment.Text = "";
-                txtposition.Text = "";
-                return;
-            }
-
-            try
-            {
-                var employee = await _employeeService.GetEmployeeAsync(employeeId);
-                if (employee != null)
-                {
-                    txtName.Text = employee.FullName;
-                    txtdepartment.Text = employee.Department;
-                    txtposition.Text = employee.Position;
-                    statusLabel.Text = "Employee loaded.";
-                }
-                else
-                {
-                    txtName.Text = "";
-                    txtdepartment.Text = "";
-                    txtposition.Text = "";
-                    statusLabel.Text = "Employee not found.";
-                }
-            }
-            catch { statusLabel.Text = "Lookup error."; }
-        }
-
         private void ClearForm()
         {
-            txtEmployeeId.Text = "";
-            txtName.Text = "";
-            txtdepartment.Text = "";
-            txtposition.Text = "";
-            rdpay.Checked = true;
-            rdoSick.Checked = true;
-            dtpdatestart.Value = DateTime.Today;
-            dtpenddate.Value = DateTime.Today;
+            txtEmployeeId.Text = ""; txtName.Text = ""; txtdepartment.Text = ""; txtposition.Text = "";
+            rdoSick.Checked = true; rdpay.Checked = true;
+            dtpdatestart.Value = DateTime.Today; dtpenddate.Value = DateTime.Today;
             statusLabel.Text = "Ready.";
         }
 
         private void btnClear_Click(object sender, EventArgs e) { ClearForm(); }
+
+        // Designer-expected handlers
+        private void guna2HtmlLabel1_Click(object sender, EventArgs e) { }
+        private void txtName_TextChanged(object sender, EventArgs e) { }
+        private void Label5_Click(object sender, EventArgs e) { }
+        private void Label3_Click(object sender, EventArgs e) { }
+        private void Label6_Click(object sender, EventArgs e) { }
+        private void Label4_Click(object sender, EventArgs e) { }
+        private void rdoAcidentOnDuty_CheckedChanged(object sender, EventArgs e) { }
+        private void rdoFuneral_CheckedChanged(object sender, EventArgs e) { }
+        private void rdoMaternity_CheckedChanged(object sender, EventArgs e) { }
+        private void rdoPaternity_CheckedChanged(object sender, EventArgs e) { }
+        private void rdoVacation_CheckedChanged(object sender, EventArgs e) { }
+        private void rdoSick_CheckedChanged(object sender, EventArgs e) { }
+        private void rdwPay_CheckedChanged(object sender, EventArgs e) { }
+        private void rdpay_CheckedChanged(object sender, EventArgs e) { }
+        private void dtpdatestart_ValueChanged(object sender, EventArgs e) { }
+        private void gunaPictureBox1_Click(object sender, EventArgs e) { this.Close(); }
+        private void gunaButton1_Click(object sender, EventArgs e) { SubmitLeave(); }
+        private void gunaButton2_Click(object sender, EventArgs e) { new EmpleaveView().Show(); }
+        private void studentsToolStripMenuItem_Click(object sender, EventArgs e) { OpenForm(new frmAddStd()); }
+        private void employersToolStripMenuItem_Click(object sender, EventArgs e) { OpenForm(new frmEmployee()); }
+        private void classToolStripMenuItem_Click(object sender, EventArgs e) { OpenForm(new frmClassAdmin()); }
+        private void studentsToolStripMenuItem1_Click(object sender, EventArgs e) { OpenForm(new frmStdView()); }
+        private void employersToolStripMenuItem1_Click(object sender, EventArgs e) { OpenForm(new frmEmpView()); }
+        private void classToolStripMenuItem1_Click(object sender, EventArgs e) { OpenForm(new frmClassAdmin()); }
+        private void makePaymentToolStripMenuItem_Click(object sender, EventArgs e) { OpenForm(new frmFessPayment()); }
+        private void aboutToolStripMenuItem_Click(object sender, EventArgs e) { OpenForm(new frmAbout()); }
+        private void frmEmpLeave_Load(object sender, EventArgs e) { }
+
+        private void OpenForm(Form form)
+        {
+            if (form == null) return;
+            form.StartPosition = FormStartPosition.CenterScreen;
+            form.Show();
+            form.BringToFront();
+        }
     }
 }

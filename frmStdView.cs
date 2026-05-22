@@ -1,396 +1,157 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using Guna.UI.WinForms;
+using Guna.UI2.WinForms;
 using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 using kingdom_Preparatory_School_Management_System.Services;
 
 namespace kingdom_Preparatory_School_Management_System
 {
-    public partial class frmStdView : Form
+    public class frmStdView : Form
     {
         private readonly StudentService _studentService;
-        private TextBox searchBox;
-        private ComboBox classFilter;
-        private DataGridView studentsGrid;
         private Label resultLabel;
+        private DataTable studentTable;
 
-        private static readonly Color PageBackColor = Color.FromArgb(246, 248, 251);
-        private static readonly Color SurfaceColor = Color.White;
-        private static readonly Color SidebarBackColor = Color.FromArgb(17, 35, 58);
-        private static readonly Color PrimaryColor = Color.FromArgb(31, 99, 198);
-        private static readonly Color TextColor = Color.FromArgb(25, 36, 49);
-        private static readonly Color MutedTextColor = Color.FromArgb(93, 108, 123);
-        private static readonly Color BorderColor = Color.FromArgb(219, 226, 236);
+        private static readonly System.Drawing.Color PageBackColor = System.Drawing.Color.FromArgb(246, 248, 251);
+        private static readonly System.Drawing.Color SurfaceColor = System.Drawing.Color.White;
+        private static readonly System.Drawing.Color SidebarBackColor = System.Drawing.Color.FromArgb(17, 35, 58);
+        private static readonly System.Drawing.Color PrimaryColor = System.Drawing.Color.FromArgb(31, 99, 198);
+        private static readonly System.Drawing.Color TextColor = System.Drawing.Color.FromArgb(25, 36, 49);
+        private static readonly System.Drawing.Color MutedTextColor = System.Drawing.Color.FromArgb(93, 108, 123);
+        private static readonly System.Drawing.Color BorderColor = System.Drawing.Color.FromArgb(219, 226, 236);
+
+        // Designer Fields
+        private System.Windows.Forms.MenuStrip menuStrip1;
+        private Guna.UI.WinForms.GunaDataGridView data;
+        private Guna.UI.WinForms.GunaPanel gunaPanel1;
+        private Guna.UI.WinForms.GunaPictureBox gunaPictureBox6;
+        private Guna.UI.WinForms.GunaComboBox cmb_cd;
+        private Guna2TextBox txtID;
+        private Guna.UI.WinForms.GunaButton gunaButton1;
+        private Guna.UI.WinForms.GunaButton gunaButton2;
+        private System.Windows.Forms.DataGridViewImageColumn VIEW;
+        private Guna2HtmlLabel guna2HtmlLabel1;
 
         public frmStdView()
         {
             InitializeComponent();
-
-            // Initialize modern architecture
             var studentRepo = new StudentRepository(AppConfig.ConnectionString);
             var feeRepo = new FeeRepository(AppConfig.ConnectionString);
             _studentService = new StudentService(studentRepo, feeRepo);
-
-            BuildModernStudentView();
+            
+            BuildLayout();
             NavigationSidebar.AddTo(this);
+            UiTheme.Apply(this);
         }
 
-        private void BuildModernStudentView()
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(1200, 750);
+            this.Name = "frmStdView";
+            this.Text = "Student Directory";
+            this.Load += new System.EventHandler(this.frmStdView_Load);
+            this.ResumeLayout(false);
+        }
+
+        private void BuildLayout()
         {
             SuspendLayout();
-
-            Controls.Clear();
-            Text = "Students";
             BackColor = PageBackColor;
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(1120, 680);
 
-            var root = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                RowCount = 3,
-                ColumnCount = 1,
-                BackColor = PageBackColor,
-                Padding = new Padding(26)
-            };
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(230, 20, 20, 20) };
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            root.Controls.Add(BuildHeader(), 0, 0);
-            root.Controls.Add(BuildFilterBar(), 0, 1);
-            root.Controls.Add(BuildGridShell(), 0, 2);
+            var pnlHeader = new Panel { Dock = DockStyle.Fill };
+            pnlHeader.Controls.Add(new Label { Text = "Student Directory", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = SidebarBackColor, AutoSize = true });
+            
+            var btnAdd = new Guna2Button { Text = "New Admission", FillColor = PrimaryColor, Width = 150, Height = 36, Location = new Point(780, 15), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            btnAdd.Click += (s, e) => new frmAddStd().Show();
+            pnlHeader.Controls.Add(btnAdd);
+            root.Controls.Add(pnlHeader, 0, 0);
+
+            var pnlFilters = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 10, 0, 0) };
+            txtID = new Guna2TextBox { Width = 200, PlaceholderText = "Search Name or ID..." };
+            txtID.TextChanged += (s, e) => ApplyFilters();
+            
+            cmb_cd = new Guna.UI.WinForms.GunaComboBox { Width = 150 };
+            cmb_cd.Items.Add("All Classes");
+            foreach (var cls in AppConfig.ClassNames) cmb_cd.Items.Add(cls);
+            cmb_cd.SelectedIndex = 0;
+            cmb_cd.SelectedIndexChanged += (s, e) => ApplyFilters();
+            
+            resultLabel = new Label { AutoSize = true, Margin = new Padding(10, 10, 0, 0) };
+            
+            pnlFilters.Controls.Add(txtID);
+            pnlFilters.Controls.Add(new Label { Text = " Class:", AutoSize = true, Margin = new Padding(10, 10, 5, 0) });
+            pnlFilters.Controls.Add(cmb_cd);
+            pnlFilters.Controls.Add(resultLabel);
+            root.Controls.Add(pnlFilters, 0, 1);
+
+            data = new Guna.UI.WinForms.GunaDataGridView { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false };
+            data.CellDoubleClick += (s, e) => OpenDetails();
+            root.Controls.Add(data, 0, 2);
 
             Controls.Add(root);
             ResumeLayout(true);
         }
 
-        private Control BuildHeader()
+        private async Task LoadStudents()
         {
-            var header = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                BackColor = PageBackColor
-            };
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
-
-            var titleBlock = new Panel { Dock = DockStyle.Fill, BackColor = PageBackColor };
-            titleBlock.Controls.Add(new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 38,
-                Text = "Students",
-                ForeColor = TextColor,
-                Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-            titleBlock.Controls.Add(new Label
-            {
-                Dock = DockStyle.Bottom,
-                Height = 28,
-                Text = "Search, filter, and open student records",
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 10F),
-                TextAlign = ContentAlignment.MiddleLeft
-            });
-
-            var actions = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.RightToLeft,
-                BackColor = PageBackColor,
-                Padding = new Padding(0, 12, 0, 0)
-            };
-            actions.Controls.Add(CreatePrimaryButton("Add Student", () => new frmAddStd().Show()));
-            actions.Controls.Add(CreateSecondaryButton("Dashboard", () =>
-            {
-                Close();
-                new frmDashboard().Show();
-            }));
-
-            header.Controls.Add(titleBlock, 0, 0);
-            header.Controls.Add(actions, 1, 0);
-            return header;
+            try {
+                resultLabel.Text = "Loading...";
+                studentTable = await _studentService.GetStudentsTableAsync();
+                data.DataSource = studentTable;
+                ApplyFilters();
+            } catch (Exception ex) { UIHelper.ShowError(ex.Message, "Directory"); }
         }
 
-        private Control BuildFilterBar()
+        private void ApplyFilters()
         {
-            var panel = new Panel
+            if (studentTable == null) return;
+            string filter = "";
+            if (cmb_cd.SelectedIndex > 0) filter = $"ClassID = '{cmb_cd.Text}'";
+            if (!string.IsNullOrEmpty(txtID.Text))
             {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceColor,
-                Padding = new Padding(18),
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            var filters = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 5,
-                BackColor = SurfaceColor
-            };
-            filters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
-            filters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
-            filters.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118));
-            filters.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 118));
-            filters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
-
-            searchBox = new TextBox
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 10.5F),
-                BorderStyle = BorderStyle.FixedSingle
-            };
-            searchBox.TextChanged += (sender, args) => ApplyFilters();
-
-            classFilter = new ComboBox
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 10.5F),
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
-            classFilter.SelectedIndexChanged += (sender, args) => ApplyFilters();
-
-            filters.Controls.Add(searchBox, 0, 0);
-            filters.Controls.Add(classFilter, 1, 0);
-            filters.Controls.Add(CreateSecondaryButton("Refresh", async () => await LoadStudents()), 2, 0);
-            filters.Controls.Add(CreateSecondaryButton("Clear", ClearFilters), 3, 0);
-
-            resultLabel = new Label
-            {
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleRight,
-                ForeColor = MutedTextColor,
-                Font = new Font("Segoe UI", 9.5F)
-            };
-            filters.Controls.Add(resultLabel, 4, 0);
-
-            panel.Controls.Add(filters);
-            return panel;
-        }
-
-        private Control BuildGridShell()
-        {
-            var shell = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceColor,
-                BorderStyle = BorderStyle.FixedSingle,
-                Padding = new Padding(1)
-            };
-
-            studentsGrid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                BackgroundColor = SurfaceColor,
-                BorderStyle = BorderStyle.None,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                EnableHeadersVisualStyles = false
-            };
-            UiTheme.StyleDataGrid(studentsGrid);
-            studentsGrid.ColumnHeadersDefaultCellStyle.BackColor = SidebarBackColor;
-            studentsGrid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            studentsGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            studentsGrid.DefaultCellStyle.BackColor = SurfaceColor;
-            studentsGrid.DefaultCellStyle.ForeColor = TextColor;
-            studentsGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            studentsGrid.DefaultCellStyle.SelectionForeColor = TextColor;
-            studentsGrid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
-            studentsGrid.GridColor = BorderColor;
-            studentsGrid.CellDoubleClick += StudentsGrid_CellDoubleClick;
-
-            shell.Controls.Add(studentsGrid);
-            return shell;
-        }
-
-        private Button CreatePrimaryButton(string text, Action action)
-        {
-            var button = CreateButton(text, action);
-            button.BackColor = PrimaryColor;
-            button.ForeColor = Color.White;
-            button.FlatAppearance.BorderColor = PrimaryColor;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(23, 82, 172);
-            return button;
-        }
-
-        private Button CreateSecondaryButton(string text, Action action)
-        {
-            var button = CreateButton(text, action);
-            button.BackColor = SurfaceColor;
-            button.ForeColor = TextColor;
-            button.FlatAppearance.BorderColor = BorderColor;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(235, 242, 255);
-            return button;
-        }
-
-        private Button CreateButton(string text, Action action)
-        {
-            var button = new Button
-            {
-                Width = 110,
-                Height = 36,
-                Margin = new Padding(8, 0, 0, 0),
-                Text = text,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            button.Click += (sender, args) => action();
-            return button;
-        }
-
-        private void LoadClasses()
-        {
-            classFilter.Items.Clear();
-            classFilter.Items.Add("All classes");
-            classFilter.Items.AddRange(AppConfig.ClassNames);
-            classFilter.SelectedIndex = 0;
-        }
-
-        private async System.Threading.Tasks.Task LoadStudents(string filterId = null, string filterClass = null)
-        {
-            try
-            {
-                resultLabel.Text = "Loading students...";
-                DataTable table = await _studentService.GetStudentsTableAsync(filterId, filterClass);
-                
-                studentsGrid.DataSource = table;
-                resultLabel.Text = table.Rows.Count + " student record(s)";
-
-                if (studentsGrid.Columns["STUDENT PIC"] is DataGridViewImageColumn imageCol)
-                {
-                    imageCol.ImageLayout = DataGridViewImageCellLayout.Zoom;
-                }
-
-                if (studentsGrid.Columns["ID"] != null)
-                {
-                    studentsGrid.Columns["ID"].FillWeight = 45;
-                }
+                if (filter != "") filter += " AND ";
+                filter += $"[FullName] LIKE '%{txtID.Text}%' OR [StudentID] LIKE '%{txtID.Text}%'";
             }
-            catch (Exception ex)
-            {
-                UIHelper.ShowError("An error occurred while loading students: " + ex.Message, "Students");
-            }
+            studentTable.DefaultView.RowFilter = filter;
+            resultLabel.Text = $"Found: {studentTable.DefaultView.Count}";
         }
 
-        private async void ApplyFilters()
+        private void OpenDetails()
         {
-            if (studentsGrid == null || classFilter == null || searchBox == null || classFilter.Items.Count == 0)
-            {
-                return;
-            }
-
-            string filterId = null;
-            string filterClass = null;
-
-            if (!string.IsNullOrWhiteSpace(searchBox.Text))
-            {
-                if (int.TryParse(searchBox.Text.Trim(), out _))
-                {
-                    filterId = searchBox.Text.Trim();
-                }
-                else
-                {
-                    studentsGrid.DataSource = null;
-                    resultLabel.Text = "Enter a numeric student ID";
-                    return;
-                }
-            }
-
-            if (classFilter.SelectedIndex > 0)
-            {
-                filterClass = classFilter.Text;
-            }
-
-            await LoadStudents(filterId, filterClass);
+            if (data.CurrentRow == null) return;
+            DataTable dt = studentTable.Clone();
+            dt.ImportRow(((DataRowView)data.CurrentRow.DataBoundItem).Row);
+            new frmStdDetails(dt).Show();
         }
 
-        private void ClearFilters()
-        {
-            searchBox.Text = "";
-            if (classFilter.Items.Count > 0)
-            {
-                classFilter.SelectedIndex = 0;
-            }
-            ApplyFilters();
-        }
-
-        private async void OpenSelectedStudent()
-        {
-            if (studentsGrid.CurrentRow == null || studentsGrid.CurrentRow.Cells["ID"].Value == null)
-            {
-                return;
-            }
-
-            string id = studentsGrid.CurrentRow.Cells["ID"].Value.ToString();
-            
-            // To maintain compatibility with frmStdDetails which expects a DataTable
-            DataTable studentTable = await _studentService.GetStudentsTableAsync(id);
-
-            using (frmStdDetails detailViewForm = new frmStdDetails(studentTable))
-            {
-                detailViewForm.ShowDialog();
-            }
-        }
-
-        private void StudentsGrid_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0)
-            {
-                OpenSelectedStudent();
-            }
-        }
-
-        private async void frmStdView_Load(object sender, EventArgs e)
-        {
-            LoadClasses();
-            await LoadStudents();
-        }
-
-        private void data_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            OpenSelectedStudent();
-        }
-
-        private void gunaPictureBox6_Click(object sender, EventArgs e)
-        {
-            Close();
-            new frmDashboard().Show();
-        }
-
-        private void gunaPictureBox5_Click(object sender, EventArgs e)
-        {
-            WindowState = FormWindowState.Minimized;
-        }
-
-        private void gunaPictureBox4_Click(object sender, EventArgs e)
-        {
-            WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
-        }
-
+        private async void frmStdView_Load(object sender, EventArgs e) { await LoadStudents(); }
+        private void gunaPictureBox6_Click(object sender, EventArgs e) { Close(); }
         private void cmb_cd_SelectedIndexChanged(object sender, EventArgs e) { ApplyFilters(); }
         private void txtID_TextChanged(object sender, EventArgs e) { ApplyFilters(); }
-        private void gunaButton1_Click(object sender, EventArgs e) { }
         private void gunaButton1_Click_1(object sender, EventArgs e) { new frmAddStd().Show(); }
-        private async void gunaButton2_Click(object sender, EventArgs e) { await LoadStudents(); }
-        private void studentsToolStripMenuItem_Click(object sender, EventArgs e) { new frmAddStd().Show(); }
-        private void employersToolStripMenuItem_Click(object sender, EventArgs e) { new frmEmployee().Show(); }
-        private void adminstrationToolStripMenuItem_Click(object sender, EventArgs e) { new EXAMS().Show(); }
-        private void studentsToolStripMenuItem1_Click(object sender, EventArgs e) { new frmStdView().Show(); }
-        private void employersToolStripMenuItem1_Click(object sender, EventArgs e) { new frmEmpView().Show(); }
-        private void adminstratorsToolStripMenuItem_Click(object sender, EventArgs e) { new EXAMSVIEW().Show(); }
-        private void makePaymentToolStripMenuItem_Click(object sender, EventArgs e) { new frmFessPayment().Show(); }
-        private void aboutToolStripMenuItem_Click(object sender, EventArgs e) { new frmAbout().Show(); }
+        private void gunaButton2_Click(object sender, EventArgs e) { _ = LoadStudents(); }
+        private void data_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
+        private void studentsToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void employersToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void adminstrationToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void studentsToolStripMenuItem1_Click(object sender, EventArgs e) { }
+        private void employersToolStripMenuItem1_Click(object sender, EventArgs e) { }
+        private void adminstratorsToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void makePaymentToolStripMenuItem_Click(object sender, EventArgs e) { }
+        private void aboutToolStripMenuItem_Click(object sender, EventArgs e) { }
     }
 }

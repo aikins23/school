@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
+using kingdom_Preparatory_School_Management_System.Common;
 using kingdom_Preparatory_School_Management_System.Data;
 
 namespace kingdom_Preparatory_School_Management_System.Services
@@ -15,7 +16,7 @@ namespace kingdom_Preparatory_School_Management_System.Services
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
-        public async Task<(bool Success, string Message)> SaveResultsAsync(IEnumerable<Models.ExamResult> results)
+        public async Task<ServiceResult> SaveResultsAsync(IEnumerable<Models.ExamResult> results)
         {
             try
             {
@@ -31,11 +32,11 @@ namespace kingdom_Preparatory_School_Management_System.Services
 
                     if (success) saved++;
                 }
-                return (true, $"{saved} result(s) saved successfully.");
+                return ServiceResult.Ok($"{saved} result(s) saved successfully.");
             }
             catch (Exception ex)
             {
-                return (false, "Error saving results: " + ex.Message);
+                return ServiceResult.Failure("Error saving results: " + ex.Message);
             }
         }
 

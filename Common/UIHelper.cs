@@ -23,6 +23,11 @@ namespace kingdom_Preparatory_School_Management_System.Common
             MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        public static void ShowInfo(string message, string title = "Information")
+        {
+            MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         public static DialogResult ShowConfirmation(string message, string title = "Confirm")
         {
             return MessageBox.Show(message, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
